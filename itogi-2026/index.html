@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0918">
+<title>Итоги 2026 · Defect AI</title>
+<meta name="claude:search" content="Анимированные итоги года команды Defect AI в формате сторис 9:16 на весь экран телефона, как Spotify Wrapped. 17 слайдов: тап или свайп листает, сверху полоски прогресса, цифры считают от нуля, пластинка и плов крутятся.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: праздничный, но наш — тёмный, фиолетовое свечение, огромные цифры
+   IDEA: сторис Spotify Wrapped на весь экран телефона
+   PICTURE: слайды сторис 9:16 из Figma, разобранные на слои
+   COLOUR and TYPE: #16123F/#1F1F1F, лаванда #A8A7FB, лайм #D5ED8F; Unbounded + Onest */
+:root{color-scheme:dark;--lav:#a8a7fb;--lime:#d5ed8f;--vio:#8e51ff;--ink:#faf9ff;--deep:#16123f}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:#0b0918;color:var(--ink);font-family:Onest,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+.stage{position:fixed;inset:0;overflow:hidden;background:#0b0918;touch-action:none}
+.bd{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(36px) brightness(.55) saturate(1.2);transform:scale(1.1);transition:background-image .6s}
+.world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(var(--ox,0px),var(--oy,0px)) scale(var(--k,1));overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden}
+.slide.on{opacity:1;visibility:visible;z-index:2;animation:sIn .55s cubic-bezier(.2,.8,.2,1) both}
+.slide.out{opacity:1;visibility:visible;z-index:1;animation:sOut .5s ease both}
+@keyframes sIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes sOut{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(.96);filter:blur(8px)}}
+.abs{position:absolute}
+.L{position:absolute;opacity:0}
+.show{opacity:1}
+.on .L{animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.on .up{animation-name:up;animation-duration:.9s}
+.on .fade{animation-name:fade;animation-duration:.8s}
+/* слова */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .16em;margin:0 -.04em -.16em}
+.w i{display:inline-block;font-style:normal;transform:translateY(110%)}
+.on .w i{animation:wup .85s cubic-bezier(.2,.9,.2,1) both}
+@keyframes wup{from{transform:translateY(110%) rotate(4deg)}to{transform:none}}
+/* общие движения */
+.on .bgin{animation:bgin 9s ease-out both}
+@keyframes bgin{from{opacity:.3;transform:scale(1.1) translateY(20px)}12%{opacity:1}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.on .pop{animation-name:pop;animation-duration:.7s;animation-timing-function:cubic-bezier(.3,1.6,.4,1)}
+.on .popb{animation:pop .7s cubic-bezier(.3,1.8,.4,1) both}
+.on .drop{animation:drop .9s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-110px) rotate(var(--r,-6deg)) scale(1.08)}to{opacity:1;transform:none}}
+.on .rise{animation:rise .9s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(300px) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes s01y{from{opacity:0;transform:translateY(160px) scale(.92);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+@keyframes glow{50%{text-shadow:0 0 22px rgba(163,161,249,.35),0 0 170px rgba(163,161,249,.95)}}
+@keyframes glow2{50%{text-shadow:0 0 18px rgba(142,81,255,.4),0 0 170px rgba(142,81,255,1)}}
+@keyframes glow3{50%{text-shadow:0 0 40px rgba(142,81,255,1),0 0 140px rgba(142,81,255,.9)}}
+@keyframes s03m{from{opacity:0;transform:translateX(140px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes led{from{opacity:1;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes flick{50%{opacity:.55}}
+@keyframes breathe{50%{filter:brightness(1.25) drop-shadow(0 0 30px rgba(142,81,255,.6))}}
+@keyframes tick{0%{opacity:0}10%{opacity:.9}85%{opacity:.9}100%{opacity:0}}
+@keyframes s04out{from{opacity:0;transform:translateX(-320px)}20%{opacity:1}to{opacity:1;transform:none}}
+@keyframes s04sl{from{opacity:0;transform:translateY(70px) rotate(-5deg) scale(.92)}to{opacity:1;transform:none}}
+.eq{display:flex;gap:7px;align-items:flex-end;height:36px}
+.eq i{width:8px;background:#8e51ff;border-radius:3px;height:30%}
+.on .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.6s!important}.eq i:nth-child(4){animation-delay:-.15s!important}.eq i:nth-child(5){animation-delay:-.45s!important}
+@keyframes eq{from{height:20%}to{height:100%}}
+@keyframes hero5{from{opacity:0;transform:scale(.85);filter:brightness(2) blur(8px)}60%{opacity:1;filter:brightness(1.3)}to{opacity:1;transform:none;filter:none}}
+.on .draw{animation:draw 1.2s 1.1s ease-out both}
+@keyframes draw{from{opacity:1;clip-path:circle(0% at 48% 45%)}to{opacity:1;clip-path:circle(75% at 48% 45%)}}
+@keyframes s08bg{from{opacity:0;transform:scale(1.12)}15%{opacity:1}to{opacity:1;transform:scale(1)}}
+@keyframes bar8{0%{transform:scaleX(0)}55%{transform:scaleX(.62)}70%{transform:scaleX(.66)}100%{transform:scaleX(1)}}
+@keyframes cov{from{opacity:0;transform:scale(.7) translateY(60px)}to{opacity:1;transform:none}}
+@keyframes t10{to{transform:scaleX(1)}}
+@keyframes flt{50%{transform:translateY(-14px)}}
+@keyframes shA{from{opacity:0;transform:translateX(280px) rotate(4deg)}to{opacity:1;transform:none}}
+@keyframes shB{from{opacity:0;transform:translateX(-280px) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes neon{0%{opacity:0}10%{opacity:1}20%{opacity:.2}30%{opacity:1}45%{opacity:.4}55%,100%{opacity:1}}
+@keyframes nglow{50%{filter:brightness(1.35) drop-shadow(0 0 16px rgba(213,237,143,.6))}}
+@keyframes cv16{from{opacity:0;transform:rotate(14deg) scale(.6)}to{opacity:1;transform:none}}
+/* карточки */
+.wrap{perspective:1800px}
+.card{position:absolute;inset:0;transform-style:preserve-3d}
+.on .card{animation:flip 1.5s .45s cubic-bezier(.5,0,.2,1) both,float 4s 2.4s ease-in-out infinite}
+@keyframes flip{0%{transform:scale(.55) rotateY(180deg)}35%{transform:scale(.8) rotateY(180deg)}100%{transform:scale(1) rotateY(360deg)}}
+@keyframes float{50%{transform:translateY(-14px)}}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front img{width:640px;height:910px;display:block;filter:drop-shadow(0 0 60px rgba(142,81,255,.85))}
+.back{transform:rotateY(180deg);display:grid;place-items:center}
+.back img{position:absolute;inset:0;width:640px;height:910px;filter:brightness(.22) saturate(1.6) drop-shadow(0 0 50px rgba(142,81,255,.9))}
+.back b{font:900 220px/1 Unbounded;color:rgba(250,249,255,.9);text-shadow:0 0 60px #d5ed8f}
+.shine{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;opacity:0}
+.on .shine{animation:shine 1.1s 1.9s ease-out both,shine 1.4s 4.6s ease-out both}
+@keyframes shine{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-60% 0}}
+.flash{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(40% 30% at 50% 43%,rgba(213,237,143,.55),transparent 70%);opacity:0;pointer-events:none}
+.on .flash{animation:flash .6s 1.75s ease-out both}
+@keyframes flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.num{position:absolute;font-family:Unbounded;font-weight:700;color:#faf9ff}
+.rt{left:62px;top:56px;font-size:92px;line-height:1.24}
+.sv{width:180px;text-align:center;font-size:46px;line-height:1.24}
+/* прогресс */
+.bars{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:4px;z-index:20;pointer-events:none}
+.bar{flex:1;height:3px;border-radius:3px;background:rgba(250,249,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+.bar.done i{transform:scaleX(1)}
+.bar.run i{animation:fill var(--d) linear forwards}
+.paused .bar.run i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.paused .slide.on *,.paused .slide.on{animation-play-state:paused!important}
+.mus{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 22px);z-index:40;width:40px;height:40px;border-radius:20px;border:1px solid rgba(250,249,255,.25);background:rgba(22,18,63,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#faf9ff;font:600 18px/1 Onest;display:none;place-items:center;cursor:pointer}
+.mus.has{display:grid}
+.mus.off{opacity:.5}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Итоги 2026, сторис">
+<div class="bd" id="bd"></div>
+<div class="bars" id="bars"></div>
+<div class="world" id="world">
+<!-- 01 -->
+<style>.s01{background:#1f1f1f}
+.on.s01 .y26{animation:s01y 1.3s .35s cubic-bezier(.2,1.1,.3,1) both,glow 3.2s 1.8s ease-in-out infinite}
+.on.s01 .ppl{animation:s01p 1.6s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes s01p{from{opacity:0;transform:translateY(80px) scale(1.06)}to{opacity:1;transform:none}}</style>
+<section class="slide s01" data-d="7500" data-bg="a/b01.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b01.jpg" alt="">
+
+<div class="L y26" style="left:45px;top:465px;font:900 290px/300px Unbounded;color:#a8a7fb;letter-spacing:-14px;white-space:nowrap;text-shadow:0 0 12px rgba(163,161,249,0.10),0 0 120px rgba(163,161,249,0.75)">2026</div>
+<img class="L ppl" style="left:0px;top:262px;width:1080px;height:1658px;" src="a/s01_ppl.webp" alt="">
+<img class="L fade" style="left:0px;top:1297px;width:1080px;height:623px;" src="a/s01_fb.webp" alt="">
+<img class="L fade" style="left:0px;top:108px;width:1080px;height:450px;opacity:.22" src="a/s01_ft.webp" alt="">
+<div class="L up " style="left:80px;top:405px;font:600 36px/1.28 Onest;color:#c9abff;white-space:nowrap;animation-delay:1.1s;" >ИТОГИ ГОДА DEFECT AI И КОМАНДЫ</div>
+<div class="L show " style="left:80px;top:1390px;font:700 150px/1.24 Unbounded;color:#f9fdfe;white-space:nowrap;" ><span class="w"><i style="animation-delay:1.35s">Итоги</i></span></div>
+<div class="L up " style="left:80px;top:1590px;font:500 50px/1.28 Onest;color:#a8a7fb;width:900px;animation-delay:1.75s;" >Год команды Defect AI: цифры, релизы, плов + мемы</div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#ffffff;width:400px;text-align:right;animation-delay:0.25s;" >01 / 17</div>
+</section>
+
+<!-- 02 -->
+<style>.s02{background:#16123f}
+.on.s02 .n24{animation:s01y 1.3s .35s cubic-bezier(.2,1.1,.3,1) both,glow2 3.2s 2s ease-in-out infinite}
+.on.s02 .slr{animation:s03m .9s 1.3s cubic-bezier(.2,1.2,.3,1) both}</style>
+<section class="slide s02" data-d="6500" data-bg="a/b02.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b02.jpg" alt="">
+
+<div class="L up " style="left:80px;top:400px;font:600 40px/1.28 Onest;color:#a8a7fb;white-space:nowrap;animation-delay:0.2s;" >ПРОВЕРЕНО ЗАПИСЕЙ</div>
+<div class="L n24 " style="left:40px;top:460px;font:900 560px/536px Unbounded;color:#a8a7fb;letter-spacing:-29px;white-space:nowrap;text-shadow:0 0 12px rgba(142,81,255,0.20),0 0 120px rgba(142,81,255,0.80);" data-count="24" data-dur="1500" data-delay="350">0</div>
+<div class="L slr " style="left:80px;top:1010px;font:700 200px/212px Onest;color:#faf9ff;white-space:nowrap;" >млн+</div>
+<div class="L show " style="left:80px;top:1290px;font:500 54px/1.28 Onest;color:#faf9ff;width:920px;" ><span class="w"><i style="animation-delay:1.80s">Каждую</i></span> <span class="w"><i style="animation-delay:1.87s">сверили</i></span> <span class="w"><i style="animation-delay:1.94s">с</i></span> <span class="w"><i style="animation-delay:2.01s">приказами</i></span> <span class="w"><i style="animation-delay:2.08s">и</i></span> <span class="w"><i style="animation-delay:2.15s">клиническими</i></span> <span class="w"><i style="animation-delay:2.22s">протоколами</i></span> <span class="w"><i style="animation-delay:2.29s">МЗ</i></span> <span class="w"><i style="animation-delay:2.36s">РК</i></span></div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#a8a7fb;width:400px;text-align:right;animation-delay:0.25s;" >02 / 17</div>
+</section>
+
+<!-- 03 -->
+<style>.s03{background:#16123f}
+.on.s03 .three{animation:led 1.5s .3s steps(22,end) both,flick .5s 1.8s steps(2) 2,breathe 3s 2.4s ease-in-out infinite}
+.on.s03 .mln{animation:s03m .9s 1.5s cubic-bezier(.2,1.2,.3,1) both}
+.s03 .tick{font:700 48px/1 Unbounded;color:var(--lav)}
+.on.s03 .tick{animation:tick 1.6s .3s both}</style>
+<section class="slide s03" data-d="6500" data-bg="a/b03.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b03.jpg" alt="">
+
+<img class="L three" style="left:-40px;top:280px;width:719px;height:1015px;" src="a/s03_three.webp" alt="3">
+<div class="L tick" style="left:600px;top:640px" data-count="3000000" data-dur="1500" data-delay="300" data-fmt="sp">0</div>
+<img class="L mln" style="left:560px;top:1060px;width:469px;height:93px;" src="a/s03_mln.webp" alt="млн+">
+<div class="L show " style="left:60px;top:1290px;font:500 54px/1.28 Onest;color:#f9fdfe;width:940px;" ><span class="w"><i style="animation-delay:1.90s">Столько</i></span> <span class="w"><i style="animation-delay:1.97s">раз</i></span> <span class="w"><i style="animation-delay:2.04s">Defect</i></span> <span class="w"><i style="animation-delay:2.11s">AI</i></span> <span class="w"><i style="animation-delay:2.18s">подсказал:</i></span> <span class="w"><i style="animation-delay:2.25s">«посмотрите</i></span> <span class="w"><i style="animation-delay:2.32s">ещё</i></span> <span class="w"><i style="animation-delay:2.39s">раз».</i></span> <span class="w"><i style="animation-delay:2.46s">Решение</i></span> <span class="w"><i style="animation-delay:2.53s">каждый</i></span> <span class="w"><i style="animation-delay:2.60s">раз</i></span> <span class="w"><i style="animation-delay:2.67s">оставалось</i></span> <span class="w"><i style="animation-delay:2.74s">за</i></span> <span class="w"><i style="animation-delay:2.81s">врачом</i></span></div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >03 / 17</div>
+</section>
+
+<!-- 04 -->
+<style>.s04{background:#16123f}
+.on.s04 .vin{animation:s04out 1s .75s cubic-bezier(.2,.9,.25,1) both}
+.s04 .vin img{width:100%;height:100%;display:block}
+.on.s04 .vin img{animation:spin 1.8s 1s linear infinite}
+.s04 .sheen{position:absolute;inset:2%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.14) 55deg,transparent 75deg 210deg,rgba(255,255,255,.09) 235deg,transparent 255deg);mix-blend-mode:screen;pointer-events:none}
+.on.s04 .sleeve{animation:s04sl 1s .15s cubic-bezier(.2,1,.3,1) both}</style>
+<section class="slide s04" data-d="8500" data-bg="a/b04.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b04.jpg" alt="">
+
+<div class="L abs vin fade" style="left:462px;top:300px;width:520px;height:520px"><img src="a/s04_vinyl.webp" alt=""><div class="sheen"></div></div>
+<img class="L sleeve" style="left:48px;top:274px;width:590px;height:590px;" src="a/s04_sleeve.webp" alt="Обложка «Что нового», выпуск 2026">
+<div class="L fade abs eq" style="left:868px;top:830px;animation-delay:1.3s"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="L up " style="left:80px;top:900px;font:700 42px/140px Unbounded;color:#a8a7fb;white-space:nowrap;animation-delay:1.5s;" >01</div>
+<div class="L up " style="left:180px;top:890px;font:600 48px/140px Onest;color:#faf9ff;white-space:nowrap;animation-delay:1.54s;white-space:nowrap" >Lorem ipsum Lorem ipsum</div>
+<div class="L up " style="left:180px;top:953px;font:400 32px/140px Onest;color:#a8a7fb;white-space:nowrap;animation-delay:1.58s;white-space:nowrap" >Lorem ipsum Lorem ipsum</div>
+<div class="L pop " style="left:800px;top:900px;font:500 36px/140px Onest;color:#8e51ff;width:200px;text-align:right;animation-delay:1.75s;" >New</div>
+<div class="L up " style="left:80px;top:1040px;font:700 42px/140px Unbounded;color:#a8a7fb;white-space:nowrap;animation-delay:1.66s;" >02</div>
+<div class="L up " style="left:180px;top:1030px;font:600 48px/140px Onest;color:#faf9ff;white-space:nowrap;animation-delay:1.7s;white-space:nowrap" >Lorem ipsum Lorem ipsum</div>
+<div class="L up " style="left:180px;top:1093px;font:400 32px/140px Onest;color:#a8a7fb;white-space:nowrap;animation-delay:1.74s;white-space:nowrap" >Lorem ipsum Lorem ipsum</div>
+<div class="L pop " style="left:800px;top:1040px;font:500 36px/140px Onest;color:#8e51ff;width:200px;text-align:right;animation-delay:1.91s;" >New</div>
+<div class="L up " style="left:80px;top:1180px;font:700 42px/140px Unbounded;color:#a8a7fb;white-space:nowrap;animation-delay:1.82s;" >03</div>
+<div class="L up " style="left:180px;top:1170px;font:600 48px/140px Onest;color:#faf9ff;white-space:nowrap;animation-delay:1.86s;white-space:nowrap" >Lorem ipsum Lorem ipsum</div>
+<div class="L up " style="left:180px;top:1233px;font:400 32px/140px Onest;color:#a8a7fb;white-space:nowrap;animation-delay:1.9000000000000001s;white-space:nowrap" >Lorem ipsum Lorem ipsum Lorem ipsum</div>
+<div class="L pop " style="left:800px;top:1180px;font:500 36px/140px Onest;color:#8e51ff;width:200px;text-align:right;animation-delay:2.0700000000000003s;" >New</div>
+<div class="L up " style="left:80px;top:1320px;font:700 42px/140px Unbounded;color:#a8a7fb;white-space:nowrap;animation-delay:1.98s;" >04</div>
+<div class="L up " style="left:180px;top:1310px;font:600 48px/140px Onest;color:#faf9ff;white-space:nowrap;animation-delay:2.02s;white-space:nowrap" >Дневник стационара</div>
+<div class="L up " style="left:180px;top:1373px;font:400 32px/140px Onest;color:#a8a7fb;white-space:nowrap;animation-delay:2.06s;white-space:nowrap" >8 критериев ведения дневника</div>
+<div class="L pop " style="left:800px;top:1320px;font:500 36px/140px Onest;color:#8e51ff;width:200px;text-align:right;animation-delay:2.23s;" >New</div>
+<div class="L up " style="left:80px;top:1460px;font:700 42px/140px Unbounded;color:#a8a7fb;white-space:nowrap;animation-delay:2.14s;" >05</div>
+<div class="L up " style="left:180px;top:1450px;font:600 48px/140px Onest;color:#faf9ff;white-space:nowrap;animation-delay:2.18s;white-space:nowrap" >Соисполнители</div>
+<div class="L up " style="left:180px;top:1513px;font:400 32px/140px Onest;color:#a8a7fb;white-space:nowrap;animation-delay:2.22s;white-space:nowrap" >Проверка лицензий соисполнителей</div>
+<div class="L pop " style="left:800px;top:1460px;font:500 36px/140px Onest;color:#8e51ff;width:200px;text-align:right;animation-delay:2.39s;" >New</div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#a8a7fb;width:400px;text-align:right;animation-delay:0.25s;" >04 / 17</div>
+</section>
+
+<!-- 05 -->
+<style>.s05{background:#16123f}
+.on.s05 .hero5{animation:hero5 1.1s 1.25s cubic-bezier(.2,1.1,.3,1) both}</style>
+<section class="slide s05" data-d="8500" data-bg="a/b05.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b05.jpg" alt="">
+
+<div class="L show " style="left:80px;top:330px;font:700 80px/1.28 Onest;color:#faf9ff;white-space:nowrap;" ><span class="w"><i style="animation-delay:0.20s">Наш</i></span> <span class="w"><i style="animation-delay:0.27s">2026</i></span> <span class="w"><i style="animation-delay:0.34s">по</i></span> <span class="w"><i style="animation-delay:0.41s">месяцам</i></span></div>
+<img class="L pop" style="left:80px;top:470px;width:450px;height:200px;animation-delay:0.45s;" src="a/s05_c1.webp" alt="">
+<img class="L pop" style="left:550px;top:470px;width:450px;height:200px;animation-delay:0.5800000000000001s;" src="a/s05_c2.webp" alt="">
+<img class="L pop" style="left:80px;top:710px;width:450px;height:200px;animation-delay:0.71s;" src="a/s05_c3.webp" alt="">
+<img class="L pop" style="left:550px;top:710px;width:450px;height:200px;animation-delay:0.8400000000000001s;" src="a/s05_c4.webp" alt="">
+<img class="L hero5" style="left:10px;top:880px;width:1060px;height:440px;" src="a/s05_c5.webp" alt="Октябрь, пик года: «Стартап года»">
+<img class="L pop" style="left:80px;top:1290px;width:450px;height:200px;animation-delay:1.55s;" src="a/s05_c6.webp" alt="">
+<img class="L pop" style="left:550px;top:1290px;width:450px;height:200px;animation-delay:1.68s;" src="a/s05_c7.webp" alt="">
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#a8a7fb;width:400px;text-align:right;animation-delay:0.25s;" >05 / 17</div>
+</section>
+
+<!-- 06 -->
+<style>.s06{background:#120e20}</style>
+<section class="slide s06" data-d="8000" data-bg="a/b06.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b06.jpg" alt="">
+
+<img class="L up" style="left:76px;top:389px;width:888px;height:279px;animation-delay:0.25s;" src="a/s06_title.webp" alt="Более 50+ клиник уже с нами">
+<img class="L draw" style="left:322px;top:1070px;width:474px;height:373px;" src="a/s06_line.webp" alt="">
+<img class="L popb" style="left:680px;top:1025px;width:92px;height:92px;animation-delay:1.6s;" src="a/s06_l1.webp" alt="Лого клиники">
+<img class="L popb" style="left:750px;top:1164px;width:92px;height:92px;animation-delay:1.7100000000000002s;" src="a/s06_l2.webp" alt="Лого клиники">
+<img class="L popb" style="left:336px;top:1395px;width:92px;height:92px;animation-delay:1.82s;" src="a/s06_l3.webp" alt="Лого клиники">
+<img class="L popb" style="left:687px;top:1256px;width:92px;height:92px;animation-delay:1.9300000000000002s;" src="a/s06_l4.webp" alt="Лого клиники">
+<img class="L popb" style="left:295px;top:1078px;width:92px;height:92px;animation-delay:2.04s;" src="a/s06_l5.webp" alt="Лого клиники">
+<img class="L popb" style="left:469px;top:1356px;width:92px;height:92px;animation-delay:2.1500000000000004s;" src="a/s06_l6.webp" alt="Лого клиники">
+<img class="L popb" style="left:623px;top:1342px;width:92px;height:92px;animation-delay:2.2600000000000002s;" src="a/s06_l7.webp" alt="Лого клиники">
+<img class="L popb" style="left:281px;top:1285px;width:92px;height:92px;animation-delay:2.37s;" src="a/s06_l8.webp" alt="Лого клиники">
+<img class="L popb" style="left:540px;top:1059px;width:92px;height:92px;animation-delay:2.48s;" src="a/s06_l9.webp" alt="Лого клиники">
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >06 / 17</div>
+</section>
+
+<!-- 07 -->
+<style>.s07{background:#16123f}</style>
+<section class="slide s07" data-d="8500" data-bg="a/b07.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b07.jpg" alt="">
+
+<div class="L show " style="left:80px;top:260px;font:900 90px/1.24 Unbounded;color:#faf9ff;white-space:nowrap;" ><span class="w"><i style="animation-delay:0.20s">Наш</i></span> <span class="w"><i style="animation-delay:0.27s">2026</i></span><br><span class="w"><i style="animation-delay:0.34s">в</i></span> <span class="w"><i style="animation-delay:0.41s">заголовках</i></span></div>
+<img class="L drop" style="left:0px;top:943px;width:851px;height:238px;animation-delay:1.14s;--r:5deg" src="a/s07_k1.webp" alt="Публикация о Defect AI">
+<img class="L drop" style="left:21px;top:660px;width:555px;height:185px;animation-delay:0.7s;--r:-7deg" src="a/s07_k2.webp" alt="Публикация о Defect AI">
+<img class="L drop" style="left:0px;top:859px;width:625px;height:101px;animation-delay:0.9199999999999999s;--r:4deg" src="a/s07_k3.webp" alt="Публикация о Defect AI">
+<img class="L drop" style="left:552px;top:486px;width:528px;height:515px;animation-delay:1.3599999999999999s;--r:8deg" src="a/s07_k4.webp" alt="Публикация о Defect AI">
+<img class="L drop" style="left:0px;top:1180px;width:805px;height:279px;animation-delay:1.58s;--r:-5deg" src="a/s07_k5.webp" alt="Публикация о Defect AI">
+<img class="L drop" style="left:11px;top:1457px;width:1022px;height:208px;animation-delay:1.8s;--r:6deg" src="a/s07_k6.webp" alt="Публикация о Defect AI">
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#a8a7fb;width:400px;text-align:right;animation-delay:0.25s;" >07 / 17</div>
+</section>
+
+<!-- 08 -->
+<style>.s08{background:#16123f}
+.on.s08 .bgin{animation:s08bg 9s ease-out both}
+.s08 .trk8{border-radius:14px;background:rgba(250,249,255,.15);overflow:hidden}
+.s08 .trk8 i{display:block;height:100%;width:800px;border-radius:14px;background:#8e51ff;box-shadow:0 0 24px rgba(142,81,255,.9);transform-origin:0 50%;transform:scaleX(0)}
+.on.s08 .trk8 i{animation:bar8 2.2s 1.2s cubic-bezier(.3,.1,.2,1) both}</style>
+<section class="slide s08" data-d="7500" data-bg="a/b08.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b08.jpg" alt="">
+
+<div class="L show " style="left:80px;top:1030px;font:700 120px/1.28 Onest;color:#faf9ff;white-space:nowrap;" ><span class="w"><i style="animation-delay:0.35s">А</i></span> <span class="w"><i style="animation-delay:0.42s">теперь</i></span></div>
+<div class="L show " style="left:80px;top:1170px;font:700 112px/1.28 Onest;color:#a8a7fb;white-space:nowrap;" ><span class="w"><i style="animation-delay:0.55s">чекнем</i></span> <span class="w"><i style="animation-delay:0.62s">команду</i></span></div>
+<div class="L fade " style="left:80px;top:1370px;font:600 46px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:1.0s;" >Проверяем команду…</div>
+<div class="L fade " style="left:800px;top:1370px;font:700 46px/1.28 Onest;color:#a8a7fb;width:200px;text-align:right;animation-delay:1.0s;" data-count="87" data-dur="2200" data-delay="1200" data-suf="%">0%</div>
+<div class="L fade abs trk8" style="left:80px;top:1450px;width:920px;height:28px;animation-delay:1s"><i></i></div>
+<div class="L up " style="left:80px;top:1510px;font:500 42px/1.28 Onest;color:#a8a7fb;width:920px;animation-delay:2.5s;" >Уже найдено: <span data-count="142" data-dur="1200" data-delay="2700">0</span> похода в «Узбечку» и <span data-count="1247" data-fmt="sp" data-dur="1400" data-delay="2800">0</span> часов созвонов</div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#a8a7fb;width:400px;text-align:right;animation-delay:0.25s;" >08 / 17</div>
+</section>
+
+<!-- 09 -->
+<style>.s09{background:#120e20}
+.on.s09 .plate{animation:s04out 1s .75s cubic-bezier(.2,.9,.25,1) both}
+.s09 .plate img{width:100%;height:100%;display:block;transform-origin:340px 340px}
+.on.s09 .plate img{animation:spin 2.4s 1s linear infinite}
+.on.s09 .sleeve{animation:s04sl 1s .15s cubic-bezier(.2,1,.3,1) both}
+.s09 .eq i{background:#a8a7fb}</style>
+<section class="slide s09" data-d="7500" data-bg="a/b09.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b09.jpg" alt="">
+
+<div class="L abs plate fade" style="left:409px;top:265px;width:671px;height:680px"><img src="a/s09_logo.webp" alt="Тарелка плова"></div>
+<img class="L sleeve" style="left:99px;top:334px;width:590px;height:590px;" src="a/s09_sleeve.webp" alt="Логотип TAU uzbechka">
+<div class="L fade abs eq" style="left:842px;top:820px;animation-delay:1.3s"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="L up " style="left:40px;top:950px;font:700 104px/1.24 Unbounded;color:#a8a7fb;width:1000px;text-align:center;text-shadow:0 0 100px rgba(142,81,255,0.85);animation-delay:1.3s;" >TAU uzbechka</div>
+<div class="L fade " style="left:60px;top:1150px;font:600 32px/1.28 Onest;color:#f9fdfe;width:320px;text-align:center;animation-delay:1.7s;" >ПОХОДОВ ЗА ГОД</div><div class="L fade " style="left:380px;top:1150px;font:600 32px/1.28 Onest;color:#f9fdfe;width:320px;text-align:center;animation-delay:1.85s;" >МЫ В ТОПЕ ГОСТЕЙ</div><div class="L fade " style="left:700px;top:1150px;font:600 32px/1.28 Onest;color:#f9fdfe;width:320px;text-align:center;animation-delay:2.0s;" >БЛЮДО ГОДА</div>
+<div class="L pop " style="left:60px;top:1205px;font:700 90px/1.24 Unbounded;color:#a8a7fb;width:320px;text-align:center;animation-delay:1.75s;" data-count="142" data-dur="1200" data-delay="1750">0</div>
+<div class="L pop " style="left:380px;top:1205px;font:700 90px/1.24 Unbounded;color:#a8a7fb;width:320px;text-align:center;animation-delay:1.9s;" >1%*</div>
+<div class="L pop " style="left:700px;top:1205px;font:700 90px/1.24 Unbounded;color:#a8a7fb;width:320px;text-align:center;animation-delay:2.05s;" >Плов</div>
+<div class="L show " style="left:110px;top:1420px;font:500 48px/1.28 Onest;color:#f9fdfe;width:860px;text-align:center;" ><span class="w"><i style="animation-delay:2.60s">Рекорд:</i></span> <span class="w"><i style="animation-delay:2.67s">5</i></span> <span class="w"><i style="animation-delay:2.74s">раз</i></span> <span class="w"><i style="animation-delay:2.81s">за</i></span> <span class="w"><i style="animation-delay:2.88s">неделю.</i></span></div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >09 / 17</div>
+</section>
+
+<!-- 10 -->
+<style>.s10{background:#120e20}
+.on.s10 .cov{animation:cov 1.1s .35s cubic-bezier(.2,1.1,.3,1) both,pulse10 2.4s 1.6s ease-in-out infinite}
+@keyframes pulse10{50%{transform:scale(1.02)}}
+.s10 .trk10{border-radius:6px;background:rgba(142,81,255,.25)}
+.s10 .trk10 i{position:absolute;left:0;top:0;height:100%;width:100%;border-radius:6px;background:#8e51ff;transform-origin:0 50%;transform:scaleX(0)}
+.s10 .knob{border-radius:50%;background:#faf9ff;box-shadow:0 0 20px rgba(142,81,255,.9)}
+.on.s10 .trk10 i{animation:t10 6s 1.2s linear both}
+.on.s10 .knob{animation:fade .4s 1s both,k10 6s 1.2s linear both}
+@keyframes k10{from{transform:translateX(0)}to{transform:translateX(920px)}}</style>
+<section class="slide s10" data-d="8000" data-bg="a/b10.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b10.jpg" alt="">
+
+<div class="L show " style="left:0px;top:280px;font:500 58px/1.24 Unbounded;color:#a8a7fb;width:1080px;text-align:center;" ><span class="w"><i style="animation-delay:0.15s">Наш</i></span> <span class="w"><i style="animation-delay:0.22s">топ-подкаст</i></span> <span class="w"><i style="animation-delay:0.29s">2026</i></span></div>
+<img class="L cov" style="left:160px;top:330px;width:760px;height:760px;" src="a/s10_cover.webp" alt="Обложка подкаста «Созвоны Defect AI»">
+<div class="L show " style="left:80px;top:1060px;font:700 68px/1.24 Unbounded;color:#faf9ff;width:920px;" ><span class="w"><i style="animation-delay:0.90s">Созвоны</i></span> <span class="w"><i style="animation-delay:0.97s">Defect</i></span> <span class="w"><i style="animation-delay:1.04s">AI</i></span></div>
+<div class="L up " style="left:80px;top:1160px;font:500 34px/1.28 Onest;color:#a8a7fb;width:920px;animation-delay:1.1s;" >Вся команда · дэйлики · Синки · Демо для клиники</div>
+<div class="L fade abs trk10" style="left:80px;top:1270px;width:920px;height:12px;animation-delay:1s"><i></i></div>
+<div class="L abs knob" style="left:58px;top:1254px;width:44px;height:44px"></div>
+<div class="L fade " style="left:80px;top:1310px;font:500 32px/1.28 Onest;color:#a8a7fb;white-space:nowrap;animation-delay:1.1s;" data-clock="6000" data-delay="1200">0:00</div>
+<div class="L up " style="left:80px;top:1335px;font:700 120px/1.24 Unbounded;color:#ffffff;width:920px;text-align:right;animation-delay:1.3s;" data-count="1247" data-dur="2200" data-delay="1400" data-suf=" часов">0 часов</div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >10 / 17</div>
+</section>
+
+<!-- 11 -->
+<style>.s11{background:#1f1f1f}
+.on.s11 .orb{animation:pop .9s var(--dl) cubic-bezier(.3,1.5,.4,1) both,flt 5s calc(var(--dl) + 1s) ease-in-out infinite}</style>
+<section class="slide s11" data-d="8000" data-bg="a/b11.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b11.jpg" alt="">
+
+<img class="L orb" style="left:477px;top:172px;width:603px;height:623px;--dl:.15s" src="a/s11_orb1.webp" alt="Команда Defect AI">
+<div class="L show " style="left:40px;top:768px;font:700 64px/1.24 Unbounded;color:#ffffff;width:1000px;text-align:center;" ><span class="w"><i style="animation-delay:0.80s">Как</i></span> <span class="w"><i style="animation-delay:0.87s">мы</i></span> <span class="w"><i style="animation-delay:0.94s">были</i></span> <span class="w"><i style="animation-delay:1.01s">на</i></span> <span class="w"><i style="animation-delay:1.08s">связи</i></span></div>
+<div class="L fade " style="left:80px;top:878px;font:500 40px/56px Onest;color:#f9fdfe;width:440px;text-align:center;animation-delay:1.05s;" >Сообщений в чате</div>
+<div class="L up " style="left:80px;top:938px;font:700 80px/100px Unbounded;color:#a473ff;width:440px;text-align:center;animation-delay:1.1s;" data-count="48210" data-fmt="sp" data-dur="1600" data-delay="1150">0</div>
+<div class="L fade " style="left:560px;top:878px;font:500 40px/56px Onest;color:#f9fdfe;width:440px;text-align:center;animation-delay:1.2s;" >Стикеров в чат</div>
+<div class="L up " style="left:560px;top:938px;font:700 80px/100px Unbounded;color:#a473ff;width:440px;text-align:center;animation-delay:1.25s;" data-count="1380" data-fmt="sp" data-dur="1500" data-delay="1300">0</div>
+<div class="L fade " style="left:240px;top:1068px;font:500 40px/56px Onest;color:#f9fdfe;width:600px;text-align:center;animation-delay:1.7s;" >Слово года</div>
+<div class="L pop " style="left:240px;top:1128px;font:700 80px/100px Unbounded;color:#a473ff;width:600px;text-align:center;animation-delay:1.85s;" >«срочно»</div>
+<img class="L rise" style="left:23px;top:1305px;width:277px;height:266px;animation-delay:2.2s;" src="a/s11_t1.webp" alt="Стикер из чата команды">
+<img class="L rise" style="left:189px;top:1480px;width:238px;height:241px;animation-delay:2.3200000000000003s;" src="a/s11_t2.webp" alt="Стикер из чата команды">
+<img class="L rise" style="left:440px;top:1385px;width:135px;height:308px;animation-delay:2.4400000000000004s;" src="a/s11_t3.webp" alt="Стикер из чата команды">
+<img class="L rise" style="left:793px;top:1279px;width:287px;height:414px;animation-delay:2.56s;" src="a/s11_t4.webp" alt="Стикер из чата команды">
+<img class="L rise" style="left:544px;top:1473px;width:260px;height:247px;animation-delay:2.68s;" src="a/s11_t5.webp" alt="Стикер из чата команды">
+<img class="L fd fade" style="left:0px;top:1346px;width:1080px;height:574px;" src="a/s11_fade.webp" alt="">
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >11 / 17</div>
+</section>
+
+<!-- 12 -->
+<style>.s12{background:#120e20}
+.on.s12 .shA{animation:shA 1s 1s cubic-bezier(.2,1,.3,1) both}
+.on.s12 .shB{animation:shB 1s 1.35s cubic-bezier(.2,1,.3,1) both}
+.on.s12 .neon{animation:neon 1s var(--dl) steps(1) both,nglow 2.6s calc(var(--dl) + 1s) ease-in-out infinite}</style>
+<section class="slide s12" data-d="7500" data-bg="a/b12.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b12.jpg" alt="">
+
+<div class="L up " style="left:0px;top:250px;font:700 136px/150px Unbounded;color:#faf9ff;letter-spacing:-4px;width:1080px;text-align:center;text-shadow:0 0 80px rgba(142,81,255,0.80);animation-delay:0.2s;" >Номинации</div>
+<div class="L up " style="left:0px;top:400px;font:700 136px/150px Unbounded;color:#d5ed8f;letter-spacing:-4px;width:1080px;text-align:center;text-shadow:0 0 120px rgba(142,81,255,0.90);animation-delay:0.4s;" >2026</div>
+<div class="L show " style="left:80px;top:580px;font:500 44px/1.28 Onest;color:rgba(250,249,255,0.85);width:920px;text-align:center;" ><span class="w"><i style="animation-delay:0.80s">Распаковка</i></span> <span class="w"><i style="animation-delay:0.87s">команды:</i></span> <span class="w"><i style="animation-delay:0.94s">кто</i></span> <span class="w"><i style="animation-delay:1.01s">чем</i></span> <span class="w"><i style="animation-delay:1.08s">запомнился</i></span></div>
+<img class="L shA" style="left:290px;top:810px;width:685px;height:335px;" src="a/s12_sa.webp" alt="Фото команды">
+<img class="L neon" style="left:220px;top:736px;width:825px;height:484px;--dl:1.6s" src="a/s12_na.webp" alt="">
+<img class="L shB" style="left:120px;top:1085px;width:845px;height:465px;" src="a/s12_sb.webp" alt="Фото команды">
+<img class="L neon" style="left:49px;top:1014px;width:986px;height:586px;--dl:1.95s" src="a/s12_nb.webp" alt="">
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >12 / 17</div>
+</section>
+
+<!-- 13 -->
+<style>.s13{background:#120e20}</style>
+<section class="slide s13" data-d="8000" data-bg="a/b13.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b13.jpg" alt="">
+
+<div class="abs wrap" style="left:220px;top:370px;width:640px;height:910px"><div class="card">
+<div class="face back"><img src="a/s13_card.webp" alt=""><b style="position:relative">D</b></div>
+<div class="face front"><img src="a/s13_card.webp" alt="Карточка игрока: TARS, AI-бот">
+<span class="num rt" data-count="99" data-dur="900" data-delay="1900">0</span>
+<span class="num sv pop L" style="left:50px;top:662px;width:180px;color:#d5ed8f;animation-delay:2.1s">∞</span>
+<span class="num sv pop L" style="left:230px;top:662px;width:180px;animation-delay:2.25s">24/7</span>
+<span class="num sv" style="left:410px;top:662px;width:180px;" data-count="0" data-dur="900" data-delay="2400">0</span>
+</div>
+<div class="shine" style="-webkit-mask-image:url(a/s13_card.webp);mask-image:url(a/s13_card.webp)"></div>
+</div></div>
+<div class="abs flash"></div>
+<div class="L show " style="left:0px;top:1370px;font:700 58px/1.24 Unbounded;color:#a8a7fb;width:1080px;text-align:center;" ><span class="w"><i style="animation-delay:2.50s">Сотрудник</i></span> <span class="w"><i style="animation-delay:2.57s">без</i></span> <span class="w"><i style="animation-delay:2.64s">выходных</i></span></div>
+<div class="L up " style="left:60px;top:1460px;font:500 38px/1.28 Onest;color:#faf9ff;width:960px;text-align:center;animation-delay:2.9s;" >Шутит в чате, раздаёт задачи и анализирует созвоны</div>
+<div class="L fade " style="left:80px;top:110px;font:700 36px/1.24 Unbounded;color:#faf9ff;white-space:nowrap;animation-delay:0.3s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:700 32px/1.24 Unbounded;color:#faf9ff;width:400px;text-align:right;animation-delay:0.3s;" >ИТОГИ 2026</div>
+</section>
+
+<!-- 14 -->
+<style>.s14{background:#120e20}</style>
+<section class="slide s14" data-d="8000" data-bg="a/b14.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b14.jpg" alt="">
+
+<div class="abs wrap" style="left:220px;top:370px;width:640px;height:910px"><div class="card">
+<div class="face back"><img src="a/s14_card.webp" alt=""><b style="position:relative">D</b></div>
+<div class="face front"><img src="a/s14_card.webp" alt="Карточка игрока: Куаныш, Founder & CPO">
+<span class="num rt" data-count="99" data-dur="900" data-delay="1900">0</span>
+<span class="num sv" style="left:50px;top:662px;width:180px;color:#d5ed8f;" data-count="32" data-dur="900" data-delay="2100">0</span>
+<span class="num sv" style="left:230px;top:662px;width:180px;" data-count="99" data-dur="900" data-delay="2250">0</span>
+<span class="num sv" style="left:410px;top:662px;width:180px;" data-count="100" data-dur="900" data-delay="2400">0</span>
+</div>
+<div class="shine" style="-webkit-mask-image:url(a/s14_card.webp);mask-image:url(a/s14_card.webp)"></div>
+</div></div>
+<div class="abs flash"></div>
+<div class="L show " style="left:0px;top:1370px;font:700 58px/1.24 Unbounded;color:#a8a7fb;width:1080px;text-align:center;" ><span class="w"><i style="animation-delay:2.50s">Голос</i></span> <span class="w"><i style="animation-delay:2.57s">Defect</i></span> <span class="w"><i style="animation-delay:2.64s">AI</i></span></div>
+<div class="L up " style="left:60px;top:1465px;font:500 38px/1.28 Onest;color:#faf9ff;width:960px;text-align:center;animation-delay:2.9s;" >«Defect AI»</div>
+<div class="L fade " style="left:80px;top:110px;font:700 36px/1.24 Unbounded;color:#faf9ff;white-space:nowrap;animation-delay:0.3s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:700 32px/1.24 Unbounded;color:#faf9ff;width:400px;text-align:right;animation-delay:0.3s;" >ИТОГИ 2026</div>
+</section>
+
+<!-- 15 -->
+<style>.s15{background:#120e20}</style>
+<section class="slide s15" data-d="8000" data-bg="a/b15.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b15.jpg" alt="">
+
+<div class="abs wrap" style="left:220px;top:370px;width:640px;height:910px"><div class="card">
+<div class="face back"><img src="a/s15_card.webp" alt=""><b style="position:relative">D</b></div>
+<div class="face front"><img src="a/s15_card.webp" alt="Карточка игрока: Дина, CCO">
+<span class="num rt" data-count="99" data-dur="900" data-delay="1900">0</span>
+<span class="num sv" style="left:58px;top:662px;width:240px;color:#d5ed8f;" data-count="100" data-dur="900" data-delay="2100">0</span>
+<span class="num sv" style="left:268px;top:662px;width:180px;" data-count="99" data-dur="900" data-delay="2250">0</span>
+<span class="num sv pop L" style="left:403px;top:658px;width:180px;animation-delay:2.4s">∞</span>
+</div>
+<div class="shine" style="-webkit-mask-image:url(a/s15_card.webp);mask-image:url(a/s15_card.webp)"></div>
+</div></div>
+<div class="abs flash"></div>
+<div class="L show " style="left:0px;top:1370px;font:700 58px/1.24 Unbounded;color:#a8a7fb;width:1080px;text-align:center;" ><span class="w"><i style="animation-delay:2.50s">Держит</i></span> <span class="w"><i style="animation-delay:2.57s">всех</i></span> <span class="w"><i style="animation-delay:2.64s">в</i></span> <span class="w"><i style="animation-delay:2.71s">тонусе</i></span></div>
+<div class="L up " style="left:60px;top:1465px;font:500 38px/1.28 Onest;color:#faf9ff;width:960px;text-align:center;animation-delay:2.9s;" >Сроки, задачи и приколы про возраст Вахита</div>
+<div class="L fade " style="left:80px;top:110px;font:700 36px/1.24 Unbounded;color:#faf9ff;white-space:nowrap;animation-delay:0.3s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:700 32px/1.24 Unbounded;color:#faf9ff;width:400px;text-align:right;animation-delay:0.3s;" >ИТОГИ 2026</div>
+</section>
+
+<!-- 16 -->
+<style>.s16{background:#120e20}
+.on.s16 .cv{animation:cv16 1.1s .45s cubic-bezier(.2,1.2,.3,1) both,flt 5s 1.6s ease-in-out infinite}</style>
+<section class="slide s16" data-d="8500" data-bg="a/b16.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b16.jpg" alt="">
+
+<div class="L show " style="left:72px;top:270px;font:900 140px/152px Unbounded;color:#faf9ff;white-space:nowrap;" ><span class="w"><i style="animation-delay:0.20s">Наш</i></span><br><span class="w"><i style="animation-delay:0.27s">2026</i></span></div>
+<img class="L cv" style="left:546px;top:200px;width:523px;height:523px;" src="a/s16_cover.webp" alt="Команда Defect AI на 500 Eurasia">
+<div class="L fade " style="left:80px;top:700px;font:600 34px/1.28 Onest;color:#a8a7fb;letter-spacing:0.5px;width:440px;animation-delay:0.9s;" >ПРОВЕРИЛИ ЗАПИСЕЙ</div><div class="L up " style="left:80px;top:750px;font:700 64px/1.24 Unbounded;color:#faf9ff;width:440px;animation-delay:0.95s;" data-count="24" data-dur="1200" data-delay="950" data-suf=" млн+">0 млн+</div>
+<div class="L fade " style="left:80px;top:950px;font:600 34px/1.28 Onest;color:#a8a7fb;letter-spacing:0.5px;width:440px;animation-delay:1.15s;" >НАШЛИ ДЕФЕКТОВ</div><div class="L up " style="left:80px;top:1000px;font:700 64px/1.24 Unbounded;color:#faf9ff;width:440px;animation-delay:1.2s;" data-count="3" data-dur="900" data-delay="1200" data-suf=" млн+">0 млн+</div>
+<div class="L fade " style="left:80px;top:1200px;font:600 34px/1.28 Onest;color:#a8a7fb;letter-spacing:0.5px;width:440px;animation-delay:1.4s;" >ПОХОДОВ В «УЗБЕЧКУ»</div><div class="L up " style="left:80px;top:1250px;font:700 64px/1.24 Unbounded;color:#faf9ff;width:440px;animation-delay:1.45s;" data-count="142" data-dur="1100" data-delay="1450">0</div>
+<div class="L fade " style="left:560px;top:700px;font:600 34px/1.28 Onest;color:#a8a7fb;letter-spacing:0.5px;width:440px;animation-delay:1.65s;" >НОВИНКА ГОДА</div><div class="L up " style="left:560px;top:750px;font:700 48px/1.24 Unbounded;color:#faf9ff;width:440px;animation-delay:1.7s;" >Дневник стационара</div>
+<div class="L fade " style="left:560px;top:950px;font:600 34px/1.28 Onest;color:#a8a7fb;letter-spacing:0.5px;width:440px;animation-delay:1.85s;" >ФРАЗА ГОДА</div><div class="L pop " style="left:560px;top:1000px;font:700 48px/1.24 Unbounded;color:#faf9ff;width:440px;animation-delay:1.9s;" >«Срочно»</div>
+<div class="L fade " style="left:560px;top:1200px;font:600 34px/1.28 Onest;color:#a8a7fb;letter-spacing:0.5px;width:440px;animation-delay:2.05s;" >БЛЮДО ГОДА</div><div class="L pop " style="left:560px;top:1250px;font:700 48px/1.24 Unbounded;color:#faf9ff;width:440px;animation-delay:2.1s;" >Плов</div>
+<div class="L show " style="left:80px;top:1450px;font:600 42px/56px Onest;color:#faf9ff;width:920px;" ><span class="w"><i style="animation-delay:2.60s">Спасибо</i></span> <span class="w"><i style="animation-delay:2.67s">врачам</i></span> <span class="w"><i style="animation-delay:2.74s">и</i></span> <span class="w"><i style="animation-delay:2.81s">клиникам,</i></span><br><span class="w"><i style="animation-delay:2.88s">которые</i></span> <span class="w"><i style="animation-delay:2.95s">были</i></span> <span class="w"><i style="animation-delay:3.02s">с</i></span> <span class="w"><i style="animation-delay:3.09s">нами</i></span> <span class="w"><i style="animation-delay:3.16s">в</i></span> <span class="w"><i style="animation-delay:3.23s">2026</i></span></div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#f9fdfe;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:800px;top:116px;font:500 32px/1.28 Onest;color:rgba(249,253,254,0.60);width:200px;text-align:right;animation-delay:0.25s;" >16 / 17</div>
+</section>
+
+<!-- 17 -->
+<style>.s17{background:#16123f}
+.on.s17 .bgin{animation:s08bg 10s ease-out both}
+.on.s17 .gl{animation:fade 1s 1.6s both,glow3 3s 2.6s ease-in-out infinite}</style>
+<section class="slide s17" data-d="7500" data-bg="a/b17.jpg">
+<img class="L bgin abs" style="left:0;top:0;width:1080px;height:1920px" src="a/b17.jpg" alt="">
+
+<div class="L show " style="left:40px;top:760px;font:700 106px/132px Unbounded;color:#faf9ff;width:1000px;text-align:center;" ><span class="w"><i style="animation-delay:0.40s">Спасибо,</i></span> <span class="w"><i style="animation-delay:0.47s">что</i></span></div>
+<div class="L show " style="left:40px;top:892px;font:700 106px/132px Unbounded;color:#a8a7fb;width:1000px;text-align:center;" ><span class="w"><i style="animation-delay:0.75s">были</i></span> <span class="w"><i style="animation-delay:0.82s">с</i></span> <span class="w"><i style="animation-delay:0.89s">нами</i></span></div>
+<div class="L gl " style="left:40px;top:1480px;font:900 60px/1.24 Unbounded;color:#a8a7fb;width:1000px;text-align:center;text-shadow:0 0 100px rgba(142,81,255,0.85);" >Итоги 2026</div>
+<div class="L fade " style="left:80px;top:110px;font:700 38px/1.28 Onest;color:#faf9ff;white-space:nowrap;animation-delay:0.25s;" >Defect AI</div>
+<div class="L fade " style="left:600px;top:116px;font:500 32px/1.28 Onest;color:#a8a7fb;width:400px;text-align:right;animation-delay:0.25s;" >17 / 17</div>
+</section>
+</div>
+<style>
+.cover{position:absolute;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;text-align:center;gap:clamp(16px,3.2vh,30px);padding:24px;background:radial-gradient(80% 60% at 50% 40%,#3a239a 0%,#16123f 55%,#0e0b24 100%);transition:opacity .5s}
+.cover.hide{opacity:0;pointer-events:none}
+.cover .big{font:900 clamp(90px,24vw,190px)/1 Unbounded;color:var(--lav);text-shadow:0 0 90px rgba(163,161,249,.8);animation:glow 3.2s ease-in-out infinite}
+.cover .t{font:700 clamp(22px,6vw,40px)/1.2 Unbounded}
+.cover .s{font:500 clamp(15px,4vw,22px)/1.4 Onest;color:var(--lav);max-width:420px}
+.btn{font:700 clamp(17px,4.6vw,24px)/1 Unbounded;color:#16123f;background:var(--lime);border:0;border-radius:60px;padding:20px 44px;cursor:pointer;box-shadow:0 0 50px rgba(213,237,143,.45)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.pulse{animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.05)}}
+</style>
+<div class="cover" id="start">
+<div class="t">Defect AI</div>
+<div class="big">2026</div>
+<div class="s">Итоги года команды. Тап справа — дальше, слева — назад, удерживай — пауза</div>
+<button class="btn pulse" id="go">Смотреть</button>
+</div>
+<div class="cover hide" id="end">
+<div class="t">Defect AI</div>
+<div class="big">2026</div>
+<div class="s">Спасибо, что были с нами. Дальше будет ещё интереснее</div>
+<button class="btn" id="again">Смотреть заново</button>
+</div>
+<button class="mus" id="mus" aria-label="Звук">♪</button>
+<audio id="aud" src="music.mp3" loop preload="auto"></audio>
+</main>
+
+<script>
+{
+const stage=document.getElementById('stage'),world=document.getElementById('world'),bd=document.getElementById('bd');
+const slides=[...document.querySelectorAll('.slide')];
+const barsEl=document.getElementById('bars');
+barsEl.innerHTML=slides.map(()=>'<div class="bar"><i></i></div>').join('');
+const bars=[...barsEl.children];
+let i=-1,timers=[],raf=[],outT;
+function fit(){
+  const W=stage.clientWidth,H=stage.clientHeight,k=Math.min(W/1080,H/1920);
+  world.style.setProperty('--k',k);
+  world.style.setProperty('--ox',((W-1080*k)/2)+'px');
+  world.style.setProperty('--oy',((H-1920*k)/2)+'px');
+}
+new ResizeObserver(fit).observe(stage);fit();
+
+function fmt(n,f){return f==='sp'?n.toLocaleString('ru-RU').replace(/\s/g,' '):String(n)}
+function counters(s){
+  s.querySelectorAll('[data-count]').forEach(el=>{
+    const to=+el.dataset.count,dur=+el.dataset.dur||1000,del=+el.dataset.delay||0,f=el.dataset.fmt,suf=el.dataset.suf||'';
+    el.textContent=fmt(0,f)+suf;
+    timers.push(setTimeout(()=>{
+      const t0=performance.now();
+      const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(to*e),f)+suf;if(p<1)raf.push(requestAnimationFrame(step))};
+      raf.push(requestAnimationFrame(step));
+    },del));
+  });
+  s.querySelectorAll('[data-clock]').forEach(el=>{
+    const dur=+el.dataset.clock,del=+el.dataset.delay||0;el.textContent='0:00';
+    timers.push(setTimeout(()=>{const t0=performance.now();const step=t=>{const sec=Math.min(dur,t-t0)/1000*8|0;el.textContent=(sec/60|0)+':'+String(sec%60).padStart(2,'0');if(t-t0<dur)raf.push(requestAnimationFrame(step))};raf.push(requestAnimationFrame(step))},del));
+  });
+}
+function clear(){timers.forEach(clearTimeout);raf.forEach(cancelAnimationFrame);timers=[];raf=[]}
+function show(n){
+  clear();stage.classList.remove('paused');
+  if(n>=slides.length){document.getElementById('end').classList.remove('hide');bars.forEach(b=>{b.className='bar done'});i=slides.length;return}
+  if(n<0)n=0;
+  document.getElementById('end').classList.add('hide');
+  const prev=slides[i];
+  slides.forEach(s=>s.classList.remove('on','out'));
+  if(prev&&prev!==slides[n]){prev.classList.add('out');clearTimeout(outT);outT=setTimeout(()=>prev.classList.remove('out'),520)}
+  void world.offsetWidth;
+  i=n;const s=slides[i];s.classList.add('on');
+  bd.style.backgroundImage='url('+s.dataset.bg+')';
+  bars.forEach((b,k)=>{b.className='bar'+(k<i?' done':'');b.style.removeProperty('--d')});
+  const b=bars[i];b.style.setProperty('--d',s.dataset.d+'ms');void b.offsetWidth;b.classList.add('run');
+  counters(s);
+  const nx=slides[i+1];if(nx)nx.querySelectorAll('img').forEach(im=>{if(im.loading)im.loading='eager'});
+}
+bars.forEach(b=>b.querySelector('i').addEventListener('animationend',()=>{if(b.classList.contains('run'))show(i+1)}));
+
+const aud=document.getElementById('aud'),mus=document.getElementById('mus');let musOn=true;
+aud.addEventListener('canplay',()=>mus.classList.add('has'),{once:true});
+['pointerdown','pointerup'].forEach(t=>mus.addEventListener(t,e=>e.stopPropagation()));
+mus.addEventListener('click',e=>{e.stopPropagation();musOn=!musOn;mus.classList.toggle('off',!musOn);if(musOn)aud.play().catch(()=>{});else aud.pause()});
+document.getElementById('go').addEventListener('click',e=>{e.stopPropagation();aud.volume=.7;aud.play().catch(()=>{});document.getElementById('start').classList.add('hide');show(0)});
+document.getElementById('again').addEventListener('click',e=>{e.stopPropagation();show(0)});
+['pointerdown','pointerup'].forEach(t=>{document.getElementById('go').addEventListener(t,e=>e.stopPropagation());document.getElementById('again').addEventListener(t,e=>e.stopPropagation())});
+
+let down=0,sx=0,sy=0,held=false,ht;
+stage.addEventListener('pointerdown',e=>{if(i<0||i>=slides.length)return;down=Date.now();sx=e.clientX;sy=e.clientY;held=false;ht=setTimeout(()=>{held=true;stage.classList.add('paused')},220)});
+stage.addEventListener('pointerup',e=>{
+  if(!down)return;clearTimeout(ht);const dx=e.clientX-sx;down=0;
+  if(held){stage.classList.remove('paused');return}
+  if(Math.abs(dx)>50){show(dx<0?i+1:i-1);return}
+  show(e.clientX<stage.clientWidth*0.33?i-1:i+1);
+});
+stage.addEventListener('pointercancel',()=>{clearTimeout(ht);down=0;stage.classList.remove('paused')});
+document.addEventListener('keydown',e=>{
+  if(i<0)return;
+  if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);
+  else if(e.key===' '){e.preventDefault();stage.classList.toggle('paused')}
+});
+}
+</script>
+</body>
+</html>
