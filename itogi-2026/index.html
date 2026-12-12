@@ -568,7 +568,7 @@ function show(n){
 bars.forEach(b=>b.querySelector('i').addEventListener('animationend',()=>{if(b.classList.contains('run'))show(i+1)}));
 
 const aud=document.getElementById('aud'),mus=document.getElementById('mus');let musOn=true;
-const VOL=.1;let actx,gain;
+const VOL=.06;let actx,gain;
 function startAudio(){
   aud.currentTime=0;
   try{
@@ -595,6 +595,14 @@ stage.addEventListener('pointerup',e=>{
 });
 stage.addEventListener('pointercancel',()=>{clearTimeout(ht);down=0;if(!held)stage.classList.remove('paused')});
 stage.addEventListener('touchend',()=>{if(held){held=false;down=0;stage.classList.remove('paused')}});
+
+let started=false;
+document.getElementById('go').addEventListener('click',()=>{started=true});
+function bgOff(){aud.pause();if(actx)actx.suspend().catch(()=>{});stage.classList.add('paused')}
+function bgOn(){if(!started)return;stage.classList.remove('paused');if(musOn){if(actx)actx.resume().catch(()=>{});aud.play().catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{document.hidden?bgOff():bgOn()});
+window.addEventListener('pagehide',bgOff);
+window.addEventListener('blur',()=>{if(document.hidden)bgOff()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
