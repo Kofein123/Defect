@@ -19,6 +19,9 @@
 html,body{-webkit-touch-callout:none;height:100%;background:#0b0918;color:var(--ink);font-family:Onest,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 .stage{position:fixed;inset:0;overflow:hidden;background:#0b0918;touch-action:none}
+.stage.wide{background:radial-gradient(45% 70% at 50% 45%,#24185e 0%,#120e2c 55%,#08061a 100%)}
+.stage.wide .bd{opacity:0}
+.stage.wide .world{box-shadow:0 0 140px rgba(142,81,255,.28),0 0 0 1px rgba(250,249,255,.06)}
 .bd{position:absolute;inset:0;background-size:cover;background-position:center;transition:background-image .6s}
 .world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(var(--ox,0px),var(--oy,0px)) scale(var(--k,1));overflow:hidden}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden}
@@ -105,7 +108,7 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none;-webkit-touch-call
 .rt{left:62px;top:56px;font-size:92px;line-height:1.24}
 .sv{width:180px;text-align:center;font-size:46px;line-height:1.24}
 /* прогресс */
-.bars{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:4px;z-index:20;pointer-events:none}
+.bars{position:absolute;left:var(--bl,10px);width:var(--bw,calc(100% - 20px));top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:4px;z-index:20;pointer-events:none}
 .bar{flex:1;height:3px;border-radius:3px;background:rgba(250,249,255,.3);overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 .bar.done i{transform:scaleX(1)}
@@ -113,7 +116,7 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none;-webkit-touch-call
 .paused .bar.run i{animation-play-state:paused}
 @keyframes fill{to{transform:scaleX(1)}}
 .paused .slide.on *,.paused .slide.on{animation-play-state:paused!important}
-.mus{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 22px);z-index:40;width:40px;height:40px;border-radius:20px;border:1px solid rgba(250,249,255,.25);background:rgba(22,18,63,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#faf9ff;font:600 18px/1 Onest;display:none;place-items:center;cursor:pointer}
+.mus{position:absolute;right:var(--mr,12px);top:calc(env(safe-area-inset-top,0px) + 22px);z-index:40;width:40px;height:40px;border-radius:20px;border:1px solid rgba(250,249,255,.25);background:rgba(22,18,63,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#faf9ff;font:600 18px/1 Onest;display:none;place-items:center;cursor:pointer}
 .mus.has{display:grid}
 .mus.off{opacity:.5}
 </style>
@@ -515,6 +518,11 @@ function fit(){
   world.style.setProperty('--k',k);
   world.style.setProperty('--ox',((W-1080*k)/2)+'px');
   world.style.setProperty('--oy',((H-1920*k)/2)+'px');
+  const ox=(W-1080*k)/2,wide=W/H>0.62;
+  stage.classList.toggle('wide',wide);
+  stage.style.setProperty('--bl',(ox+10)+'px');
+  stage.style.setProperty('--bw',(1080*k-20)+'px');
+  stage.style.setProperty('--mr',wide?(ox-60)+'px':'12px');
 }
 new ResizeObserver(fit).observe(stage);fit();
 
