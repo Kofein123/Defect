@@ -3,5 +3,9 @@
   "rewrites": [
     { "source": "/", "destination": "/itogi-2026/index.html" },
     { "source": "/:path((?!itogi-2026/).*)", "destination": "/itogi-2026/:path" }
+  ],
+  "headers": [
+    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }] },
+    { "source": "/(.*)\\.html", "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }] }
   ]
 }

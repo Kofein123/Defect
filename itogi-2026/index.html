@@ -496,10 +496,15 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none;-webkit-touch-call
 .btn{font:700 clamp(17px,4.6vw,24px)/1 Unbounded;color:#16123f;background:var(--lime);border:0;border-radius:60px;padding:20px 44px;cursor:pointer;box-shadow:0 0 50px rgba(213,237,143,.45)}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .pulse{animation:pl 1.8s ease-in-out infinite}
+.hint{display:none;font:500 18px/1.4 Onest;color:rgba(250,249,255,.6)}
+.stage.wide .hint{display:block}
+.stage.wide #start{background:transparent}
+.stage:not(.go) .bars{opacity:0}
 @keyframes pl{50%{transform:scale(1.05)}}
 </style>
 <div class="cover" id="start">
 <button class="btn pulse" id="go">Итоги</button>
+<div class="hint">📱 Лучше смотреть с телефона</div>
 </div>
 <div class="cover hide" id="end">
 <div class="t">Defect AI</div>
@@ -597,7 +602,7 @@ stage.addEventListener('pointercancel',()=>{clearTimeout(ht);down=0;if(!held)sta
 stage.addEventListener('touchend',()=>{if(held){held=false;down=0;stage.classList.remove('paused')}});
 
 let started=false;
-document.getElementById('go').addEventListener('click',()=>{started=true});
+document.getElementById('go').addEventListener('click',()=>{started=true;stage.classList.add('go')});
 function bgOff(){aud.pause();if(actx)actx.suspend().catch(()=>{});stage.classList.add('paused')}
 function bgOn(){if(!started)return;stage.classList.remove('paused');if(musOn){if(actx)actx.resume().catch(()=>{});aud.play().catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{document.hidden?bgOff():bgOn()});
