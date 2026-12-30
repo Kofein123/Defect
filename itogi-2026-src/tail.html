@@ -1,0 +1,139 @@
+
+</div>
+<style>
+.cover{position:absolute;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;text-align:center;gap:clamp(16px,3.2vh,30px);padding:24px;background:radial-gradient(80% 60% at 50% 40%,#3a239a 0%,#16123f 55%,#0e0b24 100%);transition:opacity .5s}
+.cover.hide{opacity:0;pointer-events:none}
+.cover .big{font:900 clamp(90px,24vw,190px)/1 Unbounded;color:var(--lav);text-shadow:0 0 90px rgba(163,161,249,.8);animation:glow 3.2s ease-in-out infinite}
+.cover .t{font:700 clamp(22px,6vw,40px)/1.2 Unbounded}
+.cover .s{font:500 clamp(15px,4vw,22px)/1.4 Onest;color:var(--lav);max-width:420px}
+.btn{font:700 clamp(17px,4.6vw,24px)/1 Unbounded;color:#16123f;background:var(--lime);border:0;border-radius:60px;padding:20px 44px;cursor:pointer;box-shadow:0 0 50px rgba(213,237,143,.45)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.pulse{animation:pl 1.8s ease-in-out infinite}
+.hint{display:none;font:500 18px/1.4 Onest;color:rgba(250,249,255,.6)}
+.stage.wide .hint{display:block}
+.stage.wide #start{background:transparent}
+.stage:not(.go) .bars{opacity:0}
+@keyframes pl{50%{transform:scale(1.05)}}
+</style>
+<div class="cover" id="start">
+<button class="btn pulse" id="go">Итоги</button>
+<div class="hint">📱 Лучше смотреть с телефона</div>
+</div>
+<div class="cover hide" id="end">
+<div class="t">Defect AI</div>
+<div class="big">2026</div>
+<div class="s">Спасибо, что были с нами. Дальше будет ещё интереснее</div>
+<button class="btn" id="again">Смотреть заново</button>
+</div>
+<button class="mus" id="mus" aria-label="Звук">♪</button>
+<audio id="aud" src="music.mp3" loop preload="auto"></audio>
+</main>
+
+<script>
+{
+const stage=document.getElementById('stage'),world=document.getElementById('world'),bd=document.getElementById('bd');
+const slides=[...document.querySelectorAll('.slide')];
+const barsEl=document.getElementById('bars');
+barsEl.innerHTML=slides.map(()=>'<div class="bar"><i></i></div>').join('');
+const bars=[...barsEl.children];
+let i=-1,timers=[],raf=[],outT;
+function fit(){
+  const W=stage.clientWidth,H=stage.clientHeight,k=Math.min(W/1080,H/1920);
+  world.style.setProperty('--k',k);
+  world.style.setProperty('--ox',((W-1080*k)/2)+'px');
+  world.style.setProperty('--oy',((H-1920*k)/2)+'px');
+  const ox=(W-1080*k)/2,wide=W/H>0.62;
+  stage.classList.toggle('wide',wide);
+  stage.style.setProperty('--bl',(ox+10)+'px');
+  stage.style.setProperty('--bw',(1080*k-20)+'px');
+  stage.style.setProperty('--mr',wide?(ox-60)+'px':'12px');
+}
+new ResizeObserver(fit).observe(stage);fit();
+
+function fmt(n,f){return f==='sp'?n.toLocaleString('ru-RU').replace(/\s/g,' '):String(n)}
+function counters(s){
+  s.querySelectorAll('[data-count]').forEach(el=>{
+    const to=+el.dataset.count,dur=+el.dataset.dur||1000,del=+el.dataset.delay||0,f=el.dataset.fmt,suf=el.dataset.suf||'';
+    el.textContent=fmt(0,f)+suf;
+    timers.push(setTimeout(()=>{
+      const t0=performance.now();
+      const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(to*e),f)+suf;if(p<1)raf.push(requestAnimationFrame(step))};
+      raf.push(requestAnimationFrame(step));
+    },del));
+  });
+  s.querySelectorAll('[data-clock]').forEach(el=>{
+    const dur=+el.dataset.clock,del=+el.dataset.delay||0;el.textContent='0:00';
+    timers.push(setTimeout(()=>{const t0=performance.now();const step=t=>{const sec=Math.min(dur,t-t0)/1000*8|0;el.textContent=(sec/60|0)+':'+String(sec%60).padStart(2,'0');if(t-t0<dur)raf.push(requestAnimationFrame(step))};raf.push(requestAnimationFrame(step))},del));
+  });
+}
+function clear(){timers.forEach(clearTimeout);raf.forEach(cancelAnimationFrame);timers=[];raf=[]}
+function show(n){
+  clear();stage.classList.remove('paused');
+  if(n>=slides.length){document.getElementById('end').classList.remove('hide');bars.forEach(b=>{b.className='bar done'});i=slides.length;return}
+  if(n<0)n=0;
+  document.getElementById('end').classList.add('hide');
+  const prev=slides[i];
+  slides.forEach(s=>s.classList.remove('on','out'));
+  if(prev&&prev!==slides[n]){prev.classList.add('out');clearTimeout(outT);outT=setTimeout(()=>prev.classList.remove('out'),520)}
+  void world.offsetWidth;
+  i=n;const s=slides[i];s.classList.add('on');
+  bd.style.backgroundImage='url('+s.dataset.bg.replace('/b','/bd')+')';
+  bars.forEach((b,k)=>{b.className='bar'+(k<i?' done':'');b.style.removeProperty('--d')});
+  const b=bars[i];b.style.setProperty('--d',s.dataset.d+'ms');void b.offsetWidth;b.classList.add('run');
+  counters(s);
+  const nx=slides[i+1];if(nx)nx.querySelectorAll('img').forEach(im=>{if(im.loading)im.loading='eager'});
+}
+bars.forEach(b=>b.querySelector('i').addEventListener('animationend',()=>{if(b.classList.contains('run'))show(i+1)}));
+
+const aud=document.getElementById('aud'),mus=document.getElementById('mus');let musOn=true;
+const VOL=.06;let actx,gain;
+function startAudio(){
+  aud.currentTime=0;
+  try{
+    if(!actx){const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();gain=actx.createGain();gain.gain.value=0;actx.createMediaElementSource(aud).connect(gain);gain.connect(actx.destination)}
+    actx.resume();const t=actx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(VOL,t+2.5);
+  }catch(e){aud.volume=VOL}
+  aud.play().catch(()=>{});
+}
+
+aud.addEventListener('canplay',()=>mus.classList.add('has'),{once:true});
+['pointerdown','pointerup'].forEach(t=>mus.addEventListener(t,e=>e.stopPropagation()));
+mus.addEventListener('click',e=>{e.stopPropagation();musOn=!musOn;mus.classList.toggle('off',!musOn);if(musOn)aud.play().catch(()=>{});else aud.pause()});
+document.getElementById('go').addEventListener('click',e=>{e.stopPropagation();startAudio();document.getElementById('start').classList.add('hide');show(0)});
+document.getElementById('again').addEventListener('click',e=>{e.stopPropagation();if(musOn)startAudio();show(0)});
+['pointerdown','pointerup'].forEach(t=>{document.getElementById('go').addEventListener(t,e=>e.stopPropagation());document.getElementById('again').addEventListener(t,e=>e.stopPropagation())});
+
+let down=0,sx=0,sy=0,held=false,ht;
+stage.addEventListener('pointerdown',e=>{if(i<0||i>=slides.length)return;down=Date.now();sx=e.clientX;sy=e.clientY;held=false;ht=setTimeout(()=>{held=true;stage.classList.add('paused');aud.pause()},220)});
+stage.addEventListener('pointerup',e=>{
+  if(!down)return;clearTimeout(ht);const dx=e.clientX-sx;down=0;
+  if(held){stage.classList.remove('paused');musRes();return}
+  if(Math.abs(dx)>50){show(dx<0?i+1:i-1);return}
+  show(e.clientX<stage.clientWidth*0.33?i-1:i+1);
+});
+stage.addEventListener('pointercancel',()=>{clearTimeout(ht);down=0;if(!held)stage.classList.remove('paused')});
+function musRes(){if(musOn&&started&&!document.hidden)aud.play().catch(()=>{})}
+stage.addEventListener('touchend',()=>{if(held){held=false;down=0;stage.classList.remove('paused');musRes()}});
+
+let started=false;
+document.getElementById('go').addEventListener('click',()=>{started=true;stage.classList.add('go')});
+function bgOff(){aud.pause();if(actx)actx.suspend().catch(()=>{});stage.classList.add('paused')}
+function bgOn(){if(!started)return;stage.classList.remove('paused');if(musOn){if(actx)actx.resume().catch(()=>{});aud.play().catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{document.hidden?bgOff():bgOn()});
+window.addEventListener('pagehide',bgOff);
+window.addEventListener('blur',()=>{if(document.hidden)bgOff()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+stage.addEventListener('touchstart',e=>{if(e.touches.length===1&&!e.target.closest('button'))e.preventDefault()},{passive:false});
+// предзагрузка всех картинок
+window.addEventListener('load',()=>{document.querySelectorAll('.world img').forEach(im=>{if(im.decode)im.decode().catch(()=>{})})});
+document.addEventListener('keydown',e=>{
+  if(i<0)return;
+  if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);
+  else if(e.key===' '){e.preventDefault();if(stage.classList.toggle('paused'))aud.pause();else musRes()}
+});
+}
+</script>
+</body>
+</html>
