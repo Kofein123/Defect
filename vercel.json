@@ -1,8 +1,8 @@
 {
   "cleanUrls": false,
   "rewrites": [
-    { "source": "/", "destination": "/itogi-2026/index.html" },
-    { "source": "/:path((?!itogi-2026/).*)", "destination": "/itogi-2026/:path" }
+    { "source": "/", "destination": "/ng-2027/index.html" },
+    { "source": "/:path((?!itogi-2026/|ng-2027/).*)", "destination": "/ng-2027/:path" }
   ],
   "headers": [
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }] },
