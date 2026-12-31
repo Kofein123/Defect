@@ -3,7 +3,7 @@ import json,re,os,html,base64,io,math
 from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(D,'..','ng-2027')
 FR=json.load(open(os.path.join(D,'frames.json'),encoding='utf8'))
-SEC=[0,6.5,8.5,6,6.5,6.5,8,9,7,8,6.5,8,7.5,8,5.5,7,7,7,9.5,0]   # сколько секунд держится слайд 1..19 (0 = не листать)
+SEC=[0,7.5,8.5,7.5,7.8,6.5,8.5,9.5,7,8,7,8.5,8,8,6,7.5,7.5,7.5,9.5,0]   # сколько секунд держится слайд 1..19 (0 = не листать)
 px=lambda v:f'{round(v,1):g}px'
 
 def box(x,y,w=None,h=None):
@@ -13,6 +13,36 @@ def rgba(c,a):
 def img(name,x,y,w,h,cls,delay=0,extra=''):
     return f'<img class="{cls}" src="a/{name}" alt="" draggable="false" style="{box(x,y,w,h)};--d:{delay}ms{extra}">'
 
+STEP=3; RUNS={}
+CONT=json.load(open(os.path.join(D,'contour.json'),encoding='utf8'))   # верхние края букв, посчитаны в браузере по шрифту
+def pile(name,x,y,w,h,delay,dur=4200,edge=None):
+    """сугроб: в каждом столбике шириной STEP px известно, где снег начинается, где кончается и где под ним край буквы или карточки"""
+    key=edge if isinstance(edge,str) else name.replace('.webp','')+('' if edge is None else f'_{edge}'); c=CONT.get(key)
+    if key not in RUNS:
+        a=Image.open(os.path.join(OUT,'a',name)).convert('RGBA').getchannel('A'); W,H=a.size; q=a.load(); r=[]
+        for cx in range(0,W,STEP):
+            top=None; mid=min(cx+STEP//2,W-1)
+            for yy in range(H+1):
+                on=yy<H and q[mid,yy]>6
+                if on and top is None: top=yy
+                if not on and top is not None:
+                    if yy-top>2:
+                        if c:
+                            col=c['cols'][min(cx//STEP,len(c['cols'])-1)]; e=[v for v in col if top-6<=v<=yy+3]; k=e[0] if e else yy
+                        else: k=round(edge*H/h)
+                        r+=[cx//STEP,top,yy,max(top+1,min(k,yy))]
+                    top=None
+        RUNS[key]=[W,H,r]
+    return f'<canvas class="pile" data-pile="{key}" data-src="{name}" data-delay="{delay}" data-dur="{dur}" style="{box(x,y,w,h)}"></canvas>'
+
+def shield():
+    """верхний край щита (карточка 640x910, снег на ней сдвинут на 31,-25) по самой картинке"""
+    a=Image.open(os.path.join(OUT,'a','c15.webp')).convert('RGBA').getchannel('A'); q=a.load(); k=a.size[0]/820; cols=[]
+    for X in range(0,580,STEP):
+        cx=int((X+1+31+90)*k); cols.append([next((round(y/k-90+25) for y in range(a.size[1]) if q[cx,y]>200),45)])
+    return dict(cols=cols)
+CONT['sn_card']=shield()
+
 def text(t,cls='up',delay=0,attr='',extra='',inner=None):
     x,y,w,h=t['b']; fs=t['fs']; lh=t['lh'] or fs*(1.24 if t['ff']=='Unbounded' else 1.275)
     ls=t.get('ls') or {}; lv=ls.get('value',0); sp=(f'{lv:g}px' if ls.get('unit')=='PIXELS' else f'{lv/100:g}em') if lv else ''
@@ -21,6 +51,13 @@ def text(t,cls='up',delay=0,attr='',extra='',inner=None):
     if t['al']!='LEFT': st+=f';text-align:{t["al"].lower()}'
     if (t.get('op') or 1)<1: st+=f';--o:{t["op"]:g}'
     if t.get('sh'): st+=';text-shadow:'+','.join(f'0 0 {r:g}px {rgba(c,a)}' for r,c,a in t['sh'])
+    if inner is None and not attr and cls in('up','pop') and t['fs']>=84 and not t.get('sh'):
+        k=-1; o=[]
+        for ch in t['c']:
+            if ch=='\n': o.append('<br>'); continue
+            k+=1; o.append(html.escape(ch,quote=False) if ch==' ' else f'<i style="--n:{k}">{html.escape(ch,quote=False)}</i>')
+        cls='lt'; inner=''.join(o)
+    if t['c']=='∞': inner='<svg class="inf" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="5" role="img" aria-label="∞"><path d="M23 11C18 4 14.500 3 11.500 3a8 8 0 0 0 0 16C14.500 19 18 18 23 11S31.500 3 34.500 3a8 8 0 0 1 0 16C31.500 19 28 18 23 11Z"/></svg>'
     body=inner if inner is not None else html.escape(t['c'],quote=False).replace('\n','<br>')
     return f'<div class="t{" nw" if t["nw"] else ""} {cls}" style="{st};--d:{delay}ms{extra}"{attr}>{body}</div>'
 
@@ -47,21 +84,22 @@ def slide(k,n):
     v=f'v/bg{n:02d}_{dev}.mp4'
     if os.path.exists(os.path.join(OUT,v)):
         A(f'<video class="bgv" src="{v}" muted loop playsinline preload="metadata" poster="a/{dev}{n:02d}.webp"></video><div class="bgs"></div>')
+    A('<div class="c">')
     std=lambda ts,d0=250,step=130,cls='up':[A(text(t,cls,d0+i*step)) for i,t in enumerate(sorted(ts,key=lambda t:(t['b'][1],t['b'][0])))]
     name=lambda s:[t for t in T if t['n'].startswith(s)]
     if n==1:
-        A(text(name('Title/2027')[0],'pop',300)); c=by('cap2027'); A(img(f'cap2027_{dev}.webp',*c['b'],'drop',1000))
+        A(text(name('Title/2027')[0],'pop',300)); c=by('cap2027'); A(pile(f'cap2027_{dev}.webp',*c['b'],1000))
         A(text([t for t in T if t['n']=='Title'][0],'up',700)); A(text(name('Sub')[0],'up',950))
     elif n==2:
         A(text(name('Title')[0],'pop',250)); r=sorted([t for t in T if t['n']!='Title'],key=lambda t:t['b'][1])
         for i,t in enumerate(r): A(text(t,'up',700+(i//2)*700+(i%2)*160))
     elif n==3:
         A(text(name('Title/2026')[0],'pop',250))
-        for i,s in enumerate(('Снег на 2026 · 1','Снег на 2026 · 2')): c=by(s); A(img(f'sn_2026{"ab"[i]}.webp',*c['b'],'drop',850+i*120))
+        for i,s in enumerate(('Снег на 2026 · 1','Снег на 2026 · 2')): c=by(s); A(pile(f'sn_2026{"ab"[i]}.webp',*c['b'],850+i*300,edge=f'sn_2026{"ab"[i]}_{dev}'))
         A(f'<img class="full" src="a/f_{dev}.webp" alt="" draggable="false">')
         std([t for t in T if t['n']!='Title/2026'],500,180)
     elif n==4:
-        A(count(name('Value/24')[0],lang,'pop',250,1100)); c=by('cap24'); A(img(f'cap24_{dev}.webp',*c['b'],'drop',1350))
+        A(count(name('Value/24')[0],lang,'pop',250,1100)); c=by('cap24'); A(pile(f'cap24_{dev}.webp',*c['b'],1350))
         std([t for t in T if t['n']!='Value/24'],700,200)
     elif n==5:
         c=by('Vector (Stroke)') or by('Group 36'); x,y=c['b'][:2]; A(img('three.webp',x-105,y-120,769,1010,'pop glow',250))
@@ -70,7 +108,7 @@ def slide(k,n):
     elif n==6:
         v=by('Vinyl')['b']; s=by('Sleeve')['b']
         A(f'<div class="vin" style="{box(*v)};--d:650ms">'+f'<img class="spin" src="a/vinyl.webp" alt="" draggable="false"></div>')
-        A(img(f'sleeve_{lang}.webp',s[0]-32,s[1]-26,590,590,'left',200)); c=by('Снег на обложке')['b']; A(img('sn_sleeve.webp',*c,'drop',1000))
+        A(img(f'sleeve_{lang}.webp',s[0]-32,s[1]-26,590,590,'left',200)); c=by('Снег на обложке')['b']; A(pile('sn_sleeve.webp',*c,1000,edge=round(s[1]-c[1])))
         # строки релизов появляются по одной
         G={t['n'].split('/')[1]:t for t in T if t['n'].startswith('Track')}
         for i in range(5):
@@ -84,7 +122,7 @@ def slide(k,n):
             x,y,w,h=c['b']; d=450+i*380; tx=[t for t in c['ch'] if t['t']=='TEXT']
             if c['n'].startswith('Cell 10'):
                 A(f'<div class="cell big pop" style="{box(x,y,w,h)};--d:{d+300}ms">'+img(f'oct_{dev}.webp',-70,-70,w+140,h+140,'')+''.join(text(t,'') for t in tx)+'</div>')
-                s=by('Снег на карточке')['b']; A(img('sn_oct.webp',*s,'drop',d+900))
+                s=by('Снег на карточке')['b']; A(pile('sn_oct.webp',*s,d+900,edge=round(y-s[1])))
             else: A(f'<div class="cell up" style="{box(x,y,w,h)};--d:{d}ms">'+''.join(text(t,'') for t in tx)+'</div>')
     elif n==8:
         c=by('Component 1')['b']; A(img('map.webp',*c,'pop mapg',900))
@@ -102,13 +140,13 @@ def slide(k,n):
     elif n==11:
         p=by('Group 1')['b']; s=by('Sleeve')['b']; c=by('Снег на обложке')['b']
         A(f'<div class="vin plov" style="{box(p[0],p[1],400,400)};--d:650ms"><img class="spin slow" src="a/plov.webp" alt="" draggable="false"></div>')
-        A(img('sleeve_tau.webp',s[0]-32,s[1]-26,590,590,'left',200)); A(img('sn_sleeve.webp',*c,'drop',1000))
+        A(img('sleeve_tau.webp',s[0]-32,s[1]-26,590,590,'left',200)); A(pile('sn_sleeve.webp',*c,1000,edge=round(s[1]-c[1])))
         A(text(name('Title')[0],'pop',800))
         for i in range(3): A(text(name(['Stats labels','Stats label 2','Stats label 3'][i])[0],'up',1200+i*450)); A(count(name(f'Stats value {i+1}')[0],lang,'up',1300+i*450,1000))
         A(text(name('Bottom')[0],'up',2900))
     elif n==12:
         c=by('Cover')['b']; s=by('Снег на обложке')['b']; r=by('Progress track')['b']; q=by('Progress knob')['b']
-        A(img('cover.webp',c[0]-90,c[1]-70,760,760,'pop',250)); A(img('sn_cover.webp',*s,'drop',900))
+        A(img('cover.webp',c[0]-90,c[1]-70,760,760,'pop',250)); A(pile('sn_cover.webp',*s,900,edge=round(c[1]-s[1])))
         A(f'<div class="play fade" style="{box(*r)};--d:900ms"><i></i><b style="--w:{px(r[2])}"></b></div>')
         for i,p in enumerate(('Kicker','Title','Sub')): A(text(name(p)[0],'up',200+i*350))
         A(text(name('Time left')[0],'fade',1000,' data-clock="4200" data-delay="1100"')); A(count(name('Time total')[0],lang,'up',1200,3800))
@@ -125,8 +163,8 @@ def slide(k,n):
     elif n in(15,16,17):
         c=by('FC card'); x,y=c['b'][:2]; tx=[t for t in c['ch'] if t['t']=='TEXT']
         inner=img(f'c{n}.webp',-90,-90,820,1090,'')+''.join(count(t,lang,'',1100,900) if re.search('Rating|value',t['n']) and t['c'].isdigit() else text(t,'') for t in tx)
-        A(f'<div class="fl" style="{box(x,y,640,910)}"><img class="bk" src="a/back.webp" alt="" draggable="false"><div class="fr">{inner}</div></div>')
-        s=by('Снег на щите')['b']; A(img('sn_card.webp',*s,'drop',1500)); std([t for t in T if t['n'] in('Title','Caption')],1500,250)
+        s=by('Снег на щите')['b']; snow=pile('sn_card.webp',s[0]-x,s[1]-y+7,s[2],s[3],1500,edge='sn_card')
+        A(f'<div class="fl" style="{box(x,y,640,910)}"><img class="bk" src="a/back.webp" alt="" draggable="false"><div class="fr">{inner}</div>{snow}</div>'); std([t for t in T if t['n'] in('Title','Caption')],1500,250)
     elif n==18:
         c=by('Cover')['b']; k2=c[2]/340; b=c[0]-c[3]*math.sin(math.radians(4)); A(img('eur.webp',b-80,c[1]-80,c[2]*(math.cos(math.radians(4))+math.sin(math.radians(4)))+160,None,'pop',500))
         A(text(name('Title')[0],'pop',200))
@@ -151,6 +189,8 @@ def slide(k,n):
         ax,ay=(80,1778) if m else (1240,890)
         again,other=('Смотреть заново','English') if lang=='ru' else ('Watch again','Русский')
         A(f'<div class="links fade" style="left:{ax}px;top:{ay}px;--d:2600ms"><button type="button" data-act="again">{again}</button><button type="button" data-act="lang">{other}</button></div>')
+    A('</div>'); LEAD=300   # камера доезжает, потом всё появляется
+    o=[re.sub(r'(--d:|data-delay=")(\d+)',lambda m:m[1]+str(int(m[2])+LEAD),x) for x in o]
     return f'<section class="s s{n:02d}" data-n="{n}" data-ms="{int(SEC[n]*1000)}">'+''.join(o)+'</section>'
 
 def tiny(dev,n):
@@ -161,6 +201,7 @@ def tiny(dev,n):
 page=open(os.path.join(D,'page.html'),encoding='utf8').read()
 tpl=''.join(f'<template id="{k}">'+'\n'.join(slide(k,n) for n in range(1,20))+'</template>\n' for k in FR)
 page=page.replace('<!--SLIDES-->',tpl).replace('/*TINY*/{}',json.dumps({d:[tiny(d,n) for n in range(20)] for d in 'md'}))
+page=page.replace('/*RUNS*/{}',json.dumps(RUNS,separators=(',',':')))
 logo=open(os.path.join(D,'logo.svg'),encoding='utf8').read(); page=page.replace('<!--LOGO-->',re.sub(r'<\?xml.*?\?>','',logo))
 open(os.path.join(OUT,'index.html'),'w',encoding='utf8').write(page); print('готово',len(page)//1024,'КБ')
 miss=[f for f in set(re.findall(r'(?:src|poster)="((?:a|v)/[^"]+)"',page)) if not os.path.exists(os.path.join(OUT,f))]; print('нет файлов:',miss)
