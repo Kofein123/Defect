@@ -38,9 +38,9 @@ button:focus-visible{outline:3px solid #d5ed8f;outline-offset:3px}
 <button class="ar" id="p" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="ar" id="n" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 <div id="bar"><span id="cnt"></span><button id="mus" aria-label="Музыка"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div>
-<audio id="aud" src="music.mp3" loop preload="none"></audio>
+<audio id="aud" src="music.mp3?3" loop preload="none"></audio>
 <script>
-const N=20,V='1',$=q=>document.getElementById(q),tr=$('tr'),box=$('box'),bar=$('bar'),aud=$('aud'),mus=$('mus'),go=$('go'),pad=i=>String(i+1).padStart(2,'0');
+const N=20,V='3',$=q=>document.getElementById(q),tr=$('tr'),box=$('box'),bar=$('bar'),aud=$('aud'),mus=$('mus'),go=$('go'),pad=i=>String(i+1).padStart(2,'0');
 for(let i=0;i<N;i++){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';v.poster=`s/${pad(i)}.jpg?${V}`;v.src=`s/${pad(i)}.mp4?${V}`;tr.append(v);bar.insertBefore(document.createElement('i'),mus)}
 const vs=[...tr.children],ds=[...bar.querySelectorAll('i')];let k=0,started=false;
 function show(j,first){
@@ -49,11 +49,13 @@ function show(j,first){
   vs.forEach((v,i)=>{if(i>=k-1&&i<=k+2)v.preload='auto';if(i===k){try{v.currentTime=0}catch(e){}if(started)v.play().catch(()=>{})}else v.pause()});
   ds.forEach((d,i)=>d.classList.toggle('on',i===k));$('cnt').textContent=`${k+1} / ${N}`;$('p').disabled=!k;$('n').disabled=k===N-1}
 // музыка как в открытке: тихо, с плавным началом, на паузе при свёрнутой вкладке
-const VOL=.06;let on=true,ctx,gain;
+const VOL=.053; // трек громче прежнего, на слух уровень тот же
+const DROP=3.41; // бит вступает вместе с поздравлением на первом слайде
+let on=true,ctx,gain;
 function music(){if(on&&started&&!document.hidden){if(ctx)ctx.resume().catch(()=>{});aud.play().catch(()=>{})}}
 go.onclick=()=>{if(started)return;started=true;go.classList.add('h');
   if(location.protocol==='file:')aud.volume=VOL;else try{ctx=new(window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=0;ctx.createMediaElementSource(aud).connect(gain);gain.connect(ctx.destination);gain.gain.linearRampToValueAtTime(VOL,ctx.currentTime+2.5)}catch(e){aud.volume=VOL}
-  music();show(k,true)};
+  aud.currentTime=DROP;music();show(k,true)};
 mus.onclick=()=>{on=!on;mus.classList.toggle('off',!on);on?music():aud.pause()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){aud.pause();vs[k].pause()}else if(started){music();vs[k].play().catch(()=>{})}});
 $('p').onclick=()=>show(k-1);$('n').onclick=()=>show(k+1);
