@@ -1,8 +1,9 @@
 {
   "cleanUrls": false,
   "rewrites": [
-    { "source": "/", "destination": "/ng-2027/index.html" },
-    { "source": "/:path((?!itogi-2026/|ng-2027/).*)", "destination": "/ng-2027/:path" }
+    { "source": "/", "destination": "/karusel/index.html" },
+    { "source": "/:dir(a|v)/:path*", "destination": "/ng-2027/:dir/:path*" },
+    { "source": "/:path((?!itogi-2026/|ng-2027/|karusel/).*)", "destination": "/karusel/:path" }
   ],
   "headers": [
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }] },

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0b2a">
+<meta name="robots" content="noindex">
+<title>Итоги 2026 · Defect AI</title>
+<meta name="description" content="Итоги года Defect AI, карусель для Instagram">
+<meta property="og:title" content="Итоги 2026 · Defect AI">
+<meta property="og:description" content="Итоги года Defect AI, карусель для Instagram">
+<meta property="og:image" content="https://itogi-2026-vercel.vercel.app/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--w:min(100vw,calc((100vh - 84px)*.8));--w:min(100vw,calc((100dvh - 84px)*.8))}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:radial-gradient(circle at 50% 45%,#22166a,#0f0b2a 62%);color:#faf9ff;font:500 16px Onest,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid #d5ed8f;outline-offset:3px}
+#box{position:fixed;left:50%;top:calc(50% - 14px);width:var(--w);aspect-ratio:4/5;transform:translate(-50%,-50%);overflow:hidden;border-radius:14px;background:#0f0b2a;box-shadow:0 30px 90px #0008;touch-action:pan-y;cursor:grab}
+#tr{display:flex;height:100%;transition:transform .42s cubic-bezier(.2,.8,.2,1)}#tr.d{transition:none}
+#tr video{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ar{position:fixed;top:calc(50% - 40px);width:52px;height:52px;border-radius:50%;background:#2a2160;display:grid;place-items:center;transition:background .2s,opacity .2s}
+.ar:hover{background:#4431a0}.ar[disabled]{opacity:0;pointer-events:none}.ar svg,#mus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#p{left:calc(50% - var(--w)/2 - 76px)}#n{right:calc(50% - var(--w)/2 - 76px)}
+#bar{position:fixed;left:50%;top:calc(50% - 14px + var(--w)*.625);width:var(--w);height:44px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px}
+#bar i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.28;transition:.25s}#bar i.on{opacity:1;background:#a8a7fb;transform:scale(1.25)}
+#cnt{position:absolute;left:14px;color:#cfc0ff;font-size:14px}#mus{position:absolute;right:4px;width:44px;height:44px;display:grid;place-items:center;color:#cfc0ff}
+#mus .x{display:none}#mus.off .x{display:block}#mus.off .w{display:none}
+#go{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:end center;padding-bottom:16%;background:rgba(15,11,42,.28);transition:opacity .4s;z-index:2}
+#go span{padding:18px 34px;border-radius:40px;background:#5b2be0;font-weight:600;font-size:19px}#go:hover span{background:#6d3ff0}#go.h{opacity:0;pointer-events:none}
+@media(max-width:760px){.ar{display:none}#box{border-radius:0}#bar i{width:5px;height:5px}#bar{gap:4px}}
+</style>
+</head>
+<body>
+<div id="box"><div id="tr"></div><button id="go"><span>Смотреть со звуком</span></button></div>
+<button class="ar" id="p" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="ar" id="n" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<div id="bar"><span id="cnt"></span><button id="mus" aria-label="Музыка"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div>
+<audio id="aud" src="music.mp3" loop preload="none"></audio>
+<script>
+const N=20,V='1',$=q=>document.getElementById(q),tr=$('tr'),box=$('box'),bar=$('bar'),aud=$('aud'),mus=$('mus'),go=$('go'),pad=i=>String(i+1).padStart(2,'0');
+for(let i=0;i<N;i++){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';v.poster=`s/${pad(i)}.jpg?${V}`;v.src=`s/${pad(i)}.mp4?${V}`;tr.append(v);bar.insertBefore(document.createElement('i'),mus)}
+const vs=[...tr.children],ds=[...bar.querySelectorAll('i')];let k=0,started=false;
+function show(j,first){
+  j=Math.max(0,Math.min(N-1,j));const ch=j!==k||first;k=j;tr.style.transform=`translateX(${-100*k}%)`;
+  if(!ch)return;
+  vs.forEach((v,i)=>{if(i>=k-1&&i<=k+2)v.preload='auto';if(i===k){try{v.currentTime=0}catch(e){}if(started)v.play().catch(()=>{})}else v.pause()});
+  ds.forEach((d,i)=>d.classList.toggle('on',i===k));$('cnt').textContent=`${k+1} / ${N}`;$('p').disabled=!k;$('n').disabled=k===N-1}
+// музыка как в открытке: тихо, с плавным началом, на паузе при свёрнутой вкладке
+const VOL=.06;let on=true,ctx,gain;
+function music(){if(on&&started&&!document.hidden){if(ctx)ctx.resume().catch(()=>{});aud.play().catch(()=>{})}}
+go.onclick=()=>{if(started)return;started=true;go.classList.add('h');
+  if(location.protocol==='file:')aud.volume=VOL;else try{ctx=new(window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=0;ctx.createMediaElementSource(aud).connect(gain);gain.connect(ctx.destination);gain.gain.linearRampToValueAtTime(VOL,ctx.currentTime+2.5)}catch(e){aud.volume=VOL}
+  music();show(k,true)};
+mus.onclick=()=>{on=!on;mus.classList.toggle('off',!on);on?music():aud.pause()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){aud.pause();vs[k].pause()}else if(started){music();vs[k].play().catch(()=>{})}});
+$('p').onclick=()=>show(k-1);$('n').onclick=()=>show(k+1);
+addEventListener('keydown',e=>{if(!started){if(e.key==='ArrowRight')go.click();return}if(e.key==='ArrowRight')show(k+1);if(e.key==='ArrowLeft')show(k-1)});
+let x0=null,dx=0;
+box.addEventListener('pointerdown',e=>{if(!started||e.button)return;x0=e.clientX;dx=0;tr.classList.add('d');box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if((!k&&dx>0)||(k===N-1&&dx<0))dx*=.3;tr.style.transform=`translateX(calc(${-100*k}% + ${dx}px))`});
+const up=()=>{if(x0===null)return;x0=null;tr.classList.remove('d');show(Math.abs(dx)>box.clientWidth*.12?k-Math.sign(dx):k)};
+box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+let wl=0;addEventListener('wheel',e=>{if(!started||Math.abs(e.deltaX)<25||Date.now()-wl<600)return;wl=Date.now();show(k+Math.sign(e.deltaX))},{passive:true});
+show(0,true);
+</script>
+</body>
+</html>
